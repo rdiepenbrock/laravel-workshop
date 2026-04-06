@@ -4,8 +4,8 @@ namespace App\View\Components;
 
 use App\Models\Post;
 use Closure;
-use Illuminate\View\Component;
 use Illuminate\Contracts\View\View;
+use Illuminate\View\Component;
 
 class Reply extends Component
 {

@@ -10,7 +10,7 @@ Route::get('/', function () {
 });
 
 Route::get('/dev/login', function () {
-    $user = User::first('id', 5);
+    $user = User::first('id', 1);
 
     Auth::login($user);
 
@@ -30,84 +30,25 @@ Route::get('/dev/logout', function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/home', [PostController::class, 'index'])->name('posts.index');
-});
+    Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
 
-Route::get('/feed', function () {
+    Route::scopeBindings()->group(function () {
+        Route::post('/{profile:handle}/status/{post}/reply', [PostController::class, 'reply'])->name('posts.reply');
 
-    $feedItems = json_decode(json_encode([
-        [
-            'postedDateTime' => '3h',
-            'content' => <<<str
-                <p>
-                    I made this! <a href="#">#myartwork</a> <a href="#">#pixl</a>
-                </p>
-                <img src="/resources/images/simon-chilling.png" alt="" />
-            str,
-            'likedCount' => 23,
-            'replyCount' => 50,
-            'repostCount' => 5,
-            'profile' => [
-                'avatar' => '/resources/images/michael.png',
-                'displayName' => 'Michael',
-                'handle' => 'mmich_jj',
-            ],
-            'replies' => [
-                [
-                    'postedDateTime' => '2h',
-                    'content' => '<p>Heh &mdash; this looks like me!</p>',
-                    'likedCount' => 33,
-                    'replyCount' => 5,
-                    'repostCount' => 1,
-                    'profile' => [
-                        'avatar' => '/resources/images/simon-chilling.png',
-                        'displayName' => 'Simon',
-                        'handle' => 'simonswiss',
-                    ],
-                ]
-            ]
-        ]
-    ]));
+        Route::post('/{profile:handle}/status/{post}/repost', [PostController::class, 'repost'])->name('posts.repost');
 
-    return view('feed', ['feedItems' => $feedItems]);
-});
+        Route::post('/{profile:handle}/status/{post}/quote', [PostController::class, 'quote'])->name('posts.quote');
 
-Route::get('/profile', function () {
+        Route::post('/{profile:handle}/status/{post}/destroy', [PostController::class, 'destroy'])->name('posts.destroy');
 
-    $feedItems = json_decode(json_encode([
-        [
-            'postedDateTime' => '3h',
-            'content' => <<<str
-                <p>
-                    I made this! <a href="#">#myartwork</a> <a href="#">#pixl</a>
-                </p>
-                <img src="resources/images/simon-chilling.png" alt="" />
-            str,
-            'likedCount' => 23,
-            'replyCount' => 50,
-            'repostCount' => 5,
-            'profile' => [
-                'avatar' => 'resources/images/michael.png',
-                'displayName' => 'Michael',
-                'handle' => 'mmich_jj',
-            ],
-            'replies' => [
-                [
-                    'postedDateTime' => '2h',
-                    'content' => '<p>Heh &mdash; this looks like me!</p>',
-                    'likedCount' => 33,
-                    'replyCount' => 5,
-                    'repostCount' => 1,
-                    'profile' => [
-                        'avatar' => 'resources/images/simon-chilling.png',
-                        'displayName' => 'Simon',
-                        'handle' => 'simonswiss',
-                    ],
-                ]
-            ]
-        ]
-    ]));
+        Route::post('/{profile:handle}/status/{post}/like', [PostController::class, 'like'])->name('posts.like');
 
-    return view('profile', ['feedItems' => $feedItems]);
+        Route::post('/{profile:handle}/status/{post}/unlike', [PostController::class, 'unlike'])->name('posts.unlike');
+    });
+
+    Route::post('/{profile:handle}/follow', [ProfileController::class, 'follow'])->name('profiles.follow');
+
+    Route::post('/{profile:handle}/unfollow', [ProfileController::class, 'unfollow'])->name('profiles.unfollow');
 });
 
 Route::get('/{profile:handle}', [ProfileController::class, 'show'])->name('profiles.show');

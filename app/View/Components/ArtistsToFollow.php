@@ -4,9 +4,9 @@ namespace App\View\Components;
 
 use App\Models\Profile;
 use Closure;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\Component;
-use Illuminate\Contracts\View\View;
 
 class ArtistsToFollow extends Component
 {

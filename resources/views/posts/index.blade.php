@@ -1,6 +1,4 @@
 <x-layout title="PIXL - Feed">
-    <!-- Navigation -->
-    @include('partials.navigation')
 
     <!-- Content -->
     <main class="-mx-4 flex grow flex-col gap-4 overflow-y-auto px-4 py-4">
@@ -23,20 +21,7 @@
         </div>
 
         <!-- Post prompt -->
-        <div class="border-pixl-light/10 mt-8 flex items-start gap-4 border-b pb-4">
-            <a href="/profile" class="shrink-0">
-                <img
-                    src="/images/adrian.png"
-                    alt="Avatar for Adrian"
-                    class="size-10 object-cover"
-                />
-            </a>
-            @include('partials.post-form', [
-                'labelText' => 'Post Body',
-                'fieldName' => 'post',
-                'placeholder' => "What's up _adrian?"
-               ])
-        </div>
+        <x-post-form />
 
         <!-- Feed -->
         <ol class="mt-4">
@@ -53,6 +38,4 @@
         </footer>
     </main>
 
-    <!-- Sidebar -->
-    @include('partials.aside')
 </x-layout>

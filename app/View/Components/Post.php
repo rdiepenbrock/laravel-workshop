@@ -2,10 +2,10 @@
 
 namespace App\View\Components;
 
-use Closure;
 use App\Models\Post as PostModel;
-use Illuminate\View\Component;
+use Closure;
 use Illuminate\Contracts\View\View;
+use Illuminate\View\Component;
 
 class Post extends Component
 {
@@ -17,7 +17,7 @@ class Post extends Component
     public function __construct(public PostModel $post, public bool $showEngagement = true, public bool $showReplies = false)
     {
         $this->original = $post;
-        $this->post = $post->isRepost() && $post->content == null ? $post->repostOf() : $post;
+        $this->post = $post->isRepost() && $post->content == null ? $post->repostOf : $post;
     }
 
     /**

@@ -1,6 +1,4 @@
 <x-layout title="PIXL - Profile">
-    <!-- Navigation -->
-    @include('partials.navigation', ['showPostButton' => true])
 
     <!-- Content -->
     <main class="-mx-4 flex grow flex-col gap-4 overflow-y-auto px-4 py-4">
@@ -46,6 +44,4 @@
         </footer>
     </main>
 
-    <!-- Sidebar -->
-    @include('partials.aside')
 </x-layout>
