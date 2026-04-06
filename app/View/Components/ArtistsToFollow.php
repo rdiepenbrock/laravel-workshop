@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\View\Components;
 
 use App\Models\Profile;
@@ -26,7 +28,7 @@ class ArtistsToFollow extends Component
         if (Auth::check()) {
             $profile = Auth::user()->profile;
 
-            $query = Profile::whereDoesntHave('followers', fn($q) => $q->where('follower_profile_id', $profile->id))
+            $query = Profile::whereDoesntHave('followers', fn ($q) => $q->where('follower_profile_id', $profile->id))
                 ->where('id', '!=', $profile->id);
 
         } else {

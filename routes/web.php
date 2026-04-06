@@ -1,38 +1,40 @@
 <?php
 
-use App\Models\User;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
+Route::get('/', function (): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View {
     return view('welcome');
 });
 
-Route::get('/dev/login', function () {
-    $user = User::first('id', 1);
+if (app()->isLocal()) {
+    Route::get('/dev/login', function () {
+        $user = User::first('id', 1);
 
-    Auth::login($user);
+        Auth::login($user);
 
-    request()->session()->regenerate();
+        request()->session()->regenerate();
 
-    return redirect()->intended(route('profiles.show', $user->profile));
-})->name('login');
+        return redirect()->intended(route('profiles.show', $user->profile));
+    })->name('login');
 
-Route::get('/dev/logout', function () {
-    Auth::logout();
+    Route::get('/dev/logout', function () {
+        Auth::logout();
 
-    request()->session()->invalidate();
-    request()->session()->regenerateToken();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
 
-    return redirect()->intended('/feed');
-})->name('logout');
+        return redirect()->intended('/home');
+    })->name('logout');
+}
 
-Route::middleware('auth')->group(function () {
+Route::middleware('auth')->group(function (): void {
     Route::get('/home', [PostController::class, 'index'])->name('posts.index');
     Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
 
-    Route::scopeBindings()->group(function () {
+    Route::scopeBindings()->group(function (): void {
         Route::post('/{profile:handle}/status/{post}/reply', [PostController::class, 'reply'])->name('posts.reply');
 
         Route::post('/{profile:handle}/status/{post}/repost', [PostController::class, 'repost'])->name('posts.repost');
@@ -54,6 +56,6 @@ Route::middleware('auth')->group(function () {
 Route::get('/{profile:handle}', [ProfileController::class, 'show'])->name('profiles.show');
 Route::get('/{profile:handle}/with_replies', [ProfileController::class, 'replies'])->name('profiles.replies');
 
-Route::scopeBindings()->group(function () {
+Route::scopeBindings()->group(function (): void {
     Route::get('/{profile:handle}/status/{post}', [PostController::class, 'show'])->name('posts.show');
 });

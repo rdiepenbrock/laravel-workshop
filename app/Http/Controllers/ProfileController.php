@@ -1,20 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Follow;
-use App\Models\Like;
-use App\Models\Post;
 use App\Models\Profile;
 use App\Queries\ProfilePageQuery;
 use App\Queries\ProfileWithRepliesQuery;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ProfileController extends Controller
 {
-    public function show(Profile $profile)
+    public function show(Profile $profile): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $profile->loadCount(['followings', 'followers']);
 
@@ -23,7 +21,7 @@ class ProfileController extends Controller
         return view('profiles.show', ['profile' => $profile, 'posts' => $posts]);
     }
 
-    public function replies(Profile $profile)
+    public function replies(Profile $profile): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $profile->loadCount(['followings', 'followers']);
 

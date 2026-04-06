@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Queries;
 
 use App\Models\Post;
@@ -10,50 +12,47 @@ use Illuminate\Pagination\LengthAwarePaginator;
 
 class TimelineQuery
 {
-    public function __construct(private Profile $viewer) {}
+    public function __construct(private Profile $profile) {}
 
-    public static function forViewer(Profile $viewer): self {
-        return new self($viewer);
+    public static function forViewer(Profile $profile): self
+    {
+        return new self($profile);
     }
 
     public function paginate(int $perPage = 20): LengthAwarePaginator
     {
-        return $this->baseQuery()->paginate($perPage)->through(fn($post) => $this->normalize($post));
+        return $this->baseQuery()->paginate($perPage)->through(fn (\App\Models\Post $post): \App\Models\Post => $this->normalize($post));
     }
 
     public function get(): Collection
     {
-        return $this->baseQuery()->get()->map(fn($post) => $this->normalize($post));
+        return $this->baseQuery()->get()->map(fn (\App\Models\Post $post): \App\Models\Post => $this->normalize($post));
     }
 
     private function baseQuery(): Builder
     {
-        $followingIds = $this->viewer->followings()
+        $followingIds = $this->profile->followings()
             ->pluck('following_profile_id')
-            ->prepend($this->viewer->id);
+            ->prepend($this->profile->id);
 
-        $posts = Post::whereIn('profile_id', $followingIds)
+        return Post::whereIn('profile_id', $followingIds)
             ->whereNull('parent_id')
             ->with([
                 'profile',
-                'repostOf' => fn($q) => $q->withCount(['likes', 'reposts', 'replies'])->with('profile'),
+                'repostOf' => fn ($q) => $q->withCount(['likes', 'reposts', 'replies'])->with('profile'),
             ])
             ->withCount(['likes', 'reposts', 'replies'])
             ->withExists([
-                'likes as has_liked' => fn($q) => $q->where('profile_id', $this->viewer->id),
-                'reposts as has_reposted' => fn($q) => $q->where('profile_id', $this->viewer->id),
-                'repostOf as like_original' => fn($q) =>
-                    $q->whereHas('likes', fn($q) => $q->where('profile_id', $this->viewer->id)),
-                'repostOf as repost_original' => fn($q) =>
-                    $q->whereHas('reposts', fn($q) => $q->where('profile_id', $this->viewer->id)),
+                'likes as has_liked' => fn ($q) => $q->where('profile_id', $this->profile->id),
+                'reposts as has_reposted' => fn ($q) => $q->where('profile_id', $this->profile->id),
+                'repostOf as like_original' => fn ($q) => $q->whereHas('likes', fn ($q) => $q->where('profile_id', $this->profile->id)),
+                'repostOf as repost_original' => fn ($q) => $q->whereHas('reposts', fn ($q) => $q->where('profile_id', $this->profile->id)),
             ])->latest();
-
-        return $posts;
     }
 
     private function normalize(Post $post): Post
     {
-        if($post->isRepost() && is_null($post->content)) {
+        if ($post->isRepost() && is_null($post->content)) {
             $post->repostOf->has_liked = (bool) $post->like_original;
             $post->repostOf->has_reposted = (bool) $post->repost_original;
         }

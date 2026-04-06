@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\View\Components;
 
 use App\Models\Post;
@@ -12,10 +14,7 @@ class Reply extends Component
     /**
      * Create a new component instance.
      */
-    public function __construct(public Post $post, public bool $showEngagement = true, public bool $showReplies = false)
-    {
-
-    }
+    public function __construct(public Post $post, public bool $showEngagement = true, public bool $showReplies = false) {}
 
     /**
      * Get the view / contents that represent the component.

@@ -9,7 +9,7 @@ uses(RefreshDatabase::class);
 test('allows a profile to publish a post', function () {
     $profile = Profile::factory()->create();
 
-    $post = Post::publish($profile, "Content of the post");
+    $post = Post::publish($profile, 'Content of the post');
 
     expect($post->exists)->toBeTrue()
         ->and($post->profile->is($profile))->toBeTrue()
@@ -21,7 +21,7 @@ test('can reply to post', function () {
     $original = Post::factory()->create();
 
     $replier = Profile::factory()->create();
-    $reply = Post::reply($replier, $original, "reply content");
+    $reply = Post::reply($replier, $original, 'reply content');
 
     expect($reply->parent->is($original))->tobeTrue()
         ->and($original->replies)->toHaveCount(1);
@@ -73,10 +73,10 @@ test('prevent duplicate reposts', function () {
 
     $profile = Profile::factory()->create();
 
-    $repost1 = Post::repost($profile, $original);
+    $post = Post::repost($profile, $original);
     $repost2 = Post::repost($profile, $original);
 
-    expect($repost1->id)->toBe($repost2->id);
+    expect($post->id)->toBe($repost2->id);
 });
 
 test('remove a repost', function () {
