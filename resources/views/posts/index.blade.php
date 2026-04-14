@@ -1,4 +1,4 @@
-<x-layout title="PIXL - Feed">
+<x-app title="PIXL - Feed">
 
     <!-- Content -->
     <main class="-mx-4 flex grow flex-col gap-4 overflow-y-auto px-4 py-4">
@@ -38,4 +38,4 @@
         </footer>
     </main>
 
-</x-layout>
+</x-app>

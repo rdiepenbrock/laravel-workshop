@@ -1,4 +1,4 @@
-<x-layout title="PIXL - Profile">
+<x-app title="PIXL - Profile">
 
     <!-- Content -->
     <main class="-mx-4 flex grow flex-col gap-4 overflow-y-auto px-4 py-4">
@@ -44,4 +44,4 @@
         </footer>
     </main>
 
-</x-layout>
+</x-app>
