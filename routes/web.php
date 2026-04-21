@@ -1,38 +1,34 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome');
-});
+Route::get('/', HomeController::class)->middleware('guest');
 
-if (app()->isLocal()) {
-    Route::get('/dev/login', function () {
-        $user = User::first('id', 1);
+Route::get('/login', function () {
+    $user = User::whereBetween('id', [1, 20])->inRandomOrder()->first();
 
-        Auth::login($user);
+    Auth::login($user);
 
-        request()->session()->regenerate();
+    request()->session()->regenerate();
 
-        return redirect()->intended(route('profiles.show', $user->profile));
-    })->name('login');
+    return redirect()->intended(route('profiles.show', $user->profile));
+})->name('login');
 
-    Route::get('/dev/logout', function () {
-        Auth::logout();
+Route::get('/logout', function () {
+    Auth::logout();
 
-        request()->session()->invalidate();
-        request()->session()->regenerateToken();
+    request()->session()->invalidate();
+    request()->session()->regenerateToken();
 
-        return redirect()->intended('/home');
-    })->name('logout');
-}
+    return redirect('/');
+})->name('logout');
 
 Route::middleware('auth')->group(function (): void {
-    Route::get('/home', [PostController::class, 'index'])->name('posts.index');
+    Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
     Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
 
     Route::scopeBindings()->group(function (): void {

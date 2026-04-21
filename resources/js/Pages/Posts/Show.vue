@@ -1,0 +1,37 @@
+<script setup>
+import Layout from '../../Layouts/Layout.vue';
+import Post from "../../Components/Post.vue";
+import Footer from "../../Components/Footer.vue";
+
+defineProps({post: Object});
+</script>
+
+<template>
+    <Layout>
+        <main class="-mx-4 flex grow flex-col gap-4 overflow-y-auto px-4 py-4">
+            <div class="h-full">
+                <nav class="overflow-x-auto [scrollbar-width:none]">
+                    <ul class="flex min-w-max justify-end gap-8 text-sm">
+                        <li><a href="#">For you</a></li>
+                        <li>
+                            <a class="text-pixl-light/60 hover:text-pixl-light/80" href="#"
+                            >Idea streams</a
+                            >
+                        </li>
+                        <li>
+                            <a class="text-pixl-light/60 hover:text-pixl-light/80" href="#"
+                            >Following</a
+                            >
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <ol class="mt-4">
+                <Post :post="post" :show-replies="true"/>
+            </ol>
+
+            <Footer/>
+        </main>
+    </Layout>
+</template>
